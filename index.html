@@ -1,0 +1,1590 @@
+<!--Breanna Lee HiFi Prototype for HCI-->
+<!--Logout and authentication functions copy and pasted from SoftEng project-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Project Zone</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Caveat:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #f5f0e8;
+    --paper2: #ede8d9;
+    --paper3: #e5dfc9;
+    --ink: #2a1f0e;
+    --ink2: #5c4a2e;
+    --ink3: #8c7355;
+    --red: #c0392b;
+    --blue: #2c5f8a;
+    --green: #3d6b3f;
+    --amber: #c67c1a;
+    --tape: rgba(180,160,100,0.35);
+    --border: #b8a888;
+    --shadow: rgba(42,31,14,0.15);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Courier Prime', monospace;
+    background-color: var(--paper2);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,100,0.15) 28px);
+  }
+
+  #header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 3px solid var(--amber);
+    flex-shrink: 0;
+    user-select: none;
+  }
+  #header h1 {
+    font-family: 'Special Elite', cursive;
+    font-size: 22px;
+    letter-spacing: 3px;
+    flex: 1;
+  }
+  #header h1 span { color: var(--amber); }
+  #header .tagline {
+    font-size: 11px;
+    color: var(--ink3);
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+  .header-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border: 1.5px solid rgba(245,240,232,0.4);
+    background: transparent;
+    color: var(--paper);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .header-btn:hover { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .header-btn.active { background: var(--amber); border-color: var(--amber); color: var(--ink); font-weight: 700; }
+
+  #app {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  #sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: var(--paper3);
+    border-right: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #sidebar-header {
+    padding: 13px 14px 10px;
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #sidebar-header span {
+    font-family: 'Special Elite', cursive;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--ink2);
+    text-transform: uppercase;
+  }
+  #new-project-btn {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--ink2);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 20px;
+    color: var(--ink2);
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  #new-project-btn:hover { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+
+  #project-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+  .project-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px dashed rgba(184,168,136,0.4);
+    transition: background 0.12s;
+    border-left: 3px solid transparent;
+  }
+  .project-item:hover { background: rgba(198,124,26,0.08); }
+  .project-item.active { background: var(--paper); border-left-color: var(--amber); }
+  .project-item.active .pi-name { color: var(--ink); font-weight: 700; }
+  .pi-name { font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .pi-meta { font-size: 10px; color: var(--ink3); margin-top: 2px; }
+  .pi-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    margin-top: 4px;
+    border: 1px solid;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .tag-art { border-color: var(--blue); color: var(--blue); }
+  .tag-music { border-color: var(--green); color: var(--green); }
+  .tag-writing { border-color: var(--red); color: var(--red); }
+  .tag-film { border-color: var(--ink2); color: var(--ink2); }
+  .tag-other { border-color: var(--amber); color: var(--amber); }
+
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  #tab-bar {
+    background: var(--paper3);
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    padding: 0 16px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .tab {
+    padding: 8px 18px 7px;
+    font-family: 'Special Elite', cursive;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    border-bottom: none;
+    color: var(--ink3);
+    background: transparent;
+    position: relative;
+    top: 1px;
+    transition: all 0.12s;
+  }
+  .tab:hover { color: var(--ink2); }
+  .tab.active { background: var(--paper); border-color: var(--border); color: var(--ink); }
+
+  #content-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px;
+    background: var(--paper);
+  }
+
+  #empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--ink3);
+    text-align: center;
+    gap: 10px;
+  }
+  .empty-deco { font-family: 'Special Elite', cursive; font-size: 60px; color: var(--border); line-height: 1; }
+  #empty-state h2 { font-family: 'Special Elite', cursive; font-size: 18px; color: var(--ink2); }
+  #empty-state p { font-size: 13px; font-style: italic; }
+
+  .section-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+  .section-title { font-family: 'Special Elite', cursive; font-size: 22px; color: var(--ink); }
+  .section-sub { font-size: 11px; color: var(--ink3); font-style: italic; margin-top: 3px; }
+
+  .action-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    padding: 7px 16px;
+    border: 1.5px solid var(--ink2);
+    background: var(--paper);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink2);
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .action-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .action-btn.green { border-color: var(--green); color: var(--green); }
+  .action-btn.green:hover { background: var(--green); color: var(--paper); }
+
+  .composer {
+    border: 1.5px dashed var(--border);
+    padding: 16px;
+    margin-bottom: 22px;
+    background: rgba(237,232,217,0.5);
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .composer-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .composer input[type="text"],
+  .composer input[type="date"],
+  .composer textarea {
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 7px 10px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.12s;
+  }
+  .composer input:focus, .composer textarea:focus { border-color: var(--amber); }
+  .composer textarea { min-height: 90px; resize: vertical; }
+  .composer input[type="date"] { width: 180px; flex-shrink: 0; }
+  .composer-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .upload-label {
+    font-size: 11px;
+    color: var(--blue);
+    cursor: pointer;
+    text-decoration: underline;
+    letter-spacing: 0.5px;
+    font-family: 'Courier Prime', monospace;
+  }
+  .upload-label input { display: none; }
+  .upload-name { font-size: 11px; color: var(--ink3); margin-left: 6px; font-style: italic; }
+
+  .entry-card {
+    border: 1.5px solid var(--border);
+    margin-bottom: 18px;
+    background: var(--paper);
+    position: relative;
+    animation: fadeIn 0.25s ease;
+  }
+  .entry-card::before {
+    content: '';
+    position: absolute;
+    top: -5px; left: 24px;
+    width: 44px; height: 9px;
+    background: var(--tape);
+    border-radius: 1px;
+  }
+  .entry-header {
+    padding: 11px 14px 9px;
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .entry-title { font-family: 'Special Elite', cursive; font-size: 15px; color: var(--ink); }
+  .entry-date { font-size: 11px; color: var(--ink3); font-style: italic; flex-shrink: 0; }
+  .entry-body { padding: 12px 14px; font-size: 13px; line-height: 1.85; color: var(--ink2); white-space: pre-wrap; }
+  .entry-img { width: 100%; max-height: 220px; object-fit: cover; display: block; border-top: 1px solid var(--border); }
+  .entry-footer {
+    padding: 6px 14px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    gap: 10px;
+  }
+  .ghost-btn {
+    font-size: 10px;
+    color: var(--ink3);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    background: none;
+    font-family: 'Courier Prime', monospace;
+    transition: color 0.12s;
+    padding: 0;
+  }
+  .ghost-btn:hover { color: var(--red); }
+
+  /* ── STICKY NOTES ── */
+  .stickies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px;
+    align-content: start;
+  }
+  .sticky-note {
+    padding: 14px;
+    min-height: 150px;
+    position: relative;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+  }
+  .sticky-note::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 32px; height: 7px;
+    background: var(--tape);
+  }
+  .sticky-color-row { display: flex; gap: 5px; margin-bottom: 10px; }
+  .color-dot {
+    width: 14px; height: 14px;
+    border: 1.5px solid rgba(0,0,0,0.12);
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform 0.1s;
+  }
+  .color-dot:hover { transform: scale(1.25); }
+  .sticky-ta {
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    color: var(--ink);
+    border: none;
+    background: transparent;
+    resize: none;
+    flex: 1;
+    outline: none;
+    line-height: 1.5;
+    width: 100%;
+  }
+  .sticky-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .sticky-proj-tag { font-size: 10px; color: var(--ink3); font-family: 'Courier Prime', monospace; }
+  .sticky-del-btn {
+    font-size: 14px;
+    color: rgba(0,0,0,0.2);
+    cursor: pointer;
+    border: none;
+    background: none;
+    transition: color 0.12s;
+    padding: 0;
+    line-height: 1;
+  }
+  .sticky-del-btn:hover { color: var(--red); }
+  .add-sticky-tile {
+    border: 2px dashed var(--border);
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ink3);
+    font-size: 32px;
+    transition: all 0.15s;
+    background: transparent;
+    width: 100%;
+  }
+  .add-sticky-tile:hover { border-color: var(--amber); color: var(--amber); background: rgba(198,124,26,0.04); }
+
+  #ref-panel {
+    width: 245px;
+    flex-shrink: 0;
+    background: var(--paper3);
+    border-left: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #ref-panel-header {
+    padding: 13px 14px 10px;
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #ref-panel-header span {
+    font-family: 'Special Elite', cursive;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--ink2);
+    text-transform: uppercase;
+  }
+  #ref-panel-header small { font-size: 10px; color: var(--ink3); font-style: italic; }
+  #ref-scroll { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .ref-card {
+    border: 1.5px solid var(--border);
+    background: var(--paper);
+    position: relative;
+    animation: fadeIn 0.2s ease;
+  }
+  .ref-card img { width: 100%; height: 110px; object-fit: cover; display: block; }
+  .ref-card-body { padding: 8px 10px; }
+  .ref-card-body a { font-size: 11px; color: var(--blue); word-break: break-all; text-decoration: none; font-family: 'Courier Prime', monospace; }
+  .ref-card-body a:hover { text-decoration: underline; }
+  .ref-card-label { font-size: 11px; color: var(--ink3); margin-top: 3px; font-style: italic; }
+  .ref-del-btn {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 20px; height: 20px;
+    background: var(--red);
+    color: white;
+    font-size: 11px;
+    text-align: center;
+    line-height: 20px;
+    cursor: pointer;
+    display: none;
+    border: none;
+    font-family: 'Courier Prime', monospace;
+  }
+  .ref-card:hover .ref-del-btn { display: block; }
+  .no-proj-msg { color: var(--ink3); font-size: 12px; text-align: center; padding: 24px 10px; font-style: italic; line-height: 1.7; }
+
+  #ref-inputs {
+    padding: 10px;
+    border-top: 1px dashed var(--border);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #ref-inputs input {
+    width: 100%;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 6px 8px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  #ref-inputs input:focus { border-color: var(--blue); }
+  .ref-action-btn {
+    width: 100%;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    cursor: pointer;
+    color: var(--ink2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.12s;
+    text-align: center;
+  }
+  .ref-action-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .ref-upload-lbl { display: block; }
+  .ref-upload-lbl input { display: none; }
+
+  #modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,31,14,0.65);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  #modal-bg.open { display: flex; }
+  #modal {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 26px 28px;
+    width: 360px;
+    animation: fadeIn 0.2s ease;
+    position: relative;
+  }
+  #modal::before {
+    content: '✦ NEW PROJECT ✦';
+    font-family: 'Special Elite', cursive;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--ink3);
+    display: block;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  #modal h2 { font-family: 'Special Elite', cursive; font-size: 20px; margin-bottom: 18px; color: var(--ink); text-align: center; }
+  #modal label { display: block; font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; margin-top: 14px; }
+  #modal label:first-of-type { margin-top: 0; }
+  #modal input, #modal select, #modal textarea {
+    width: 100%;
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    border: 1.5px solid var(--border);
+    background: var(--paper2);
+    color: var(--ink);
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  #modal input:focus, #modal select:focus { border-color: var(--amber); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 22px; justify-content: flex-end; }
+  .modal-btns button {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    padding: 8px 20px;
+    border: 1.5px solid;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.12s;
+    background: var(--paper);
+  }
+  .btn-confirm { border-color: var(--green); color: var(--green); }
+  .btn-confirm:hover { background: var(--green); color: var(--paper); }
+  .btn-cancel { border-color: var(--border); color: var(--ink3); }
+  .btn-cancel:hover { background: var(--paper3); }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--paper3); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink3); }
+
+  /* home dashboard */
+  #home-view {
+    display: none;
+    padding: 28px 30px;
+    overflow-y: auto;
+    flex: 1;
+    background: var(--paper);
+  }
+  .home-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px dashed var(--border);
+  }
+  .home-greeting {
+    font-family: 'Special Elite', cursive;
+    font-size: 26px;
+    color: var(--ink);
+    letter-spacing: 1px;
+  }
+  .home-greeting span { color: var(--amber); }
+  .home-date {
+    font-size: 11px;
+    color: var(--ink3);
+    font-style: italic;
+    letter-spacing: 0.5px;
+  }
+  .home-section-label {
+    font-family: 'Special Elite', cursive;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin: 22px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .home-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    opacity: 0.5;
+  }
+  .proj-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 18px;
+    align-content: start;
+  }
+  .proj-card {
+    border: 1.5px solid var(--border);
+    background: var(--paper);
+    cursor: pointer;
+    transition: box-shadow 0.15s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .proj-card:hover { border-color: var(--amber); box-shadow: 3px 3px 0 var(--amber); }
+  .proj-card::before {
+    content: '';
+    position: absolute;
+    top: -4px; left: 18px;
+    width: 38px; height: 8px;
+    background: var(--tape);
+    border-radius: 1px;
+    z-index: 2;
+  }
+  .proj-card-mosaic {
+    width: 100%;
+    height: 140px;
+    display: grid;
+    background: var(--paper3);
+    overflow: hidden;
+    position: relative;
+  }
+  .proj-card-mosaic.one   { grid-template-columns: 1fr; }
+  .proj-card-mosaic.two   { grid-template-columns: 1fr 1fr; }
+  .proj-card-mosaic.three { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .proj-card-mosaic.four  { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .proj-card-mosaic img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-card-mosaic.three img:first-child { grid-row: 1 / 3; }
+  .proj-card-no-img {
+    width: 100%;
+    height: 140px;
+    background: var(--paper3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Special Elite', cursive;
+    font-size: 36px;
+    color: var(--border);
+    letter-spacing: 4px;
+  }
+  .proj-card-body { padding: 11px 13px 12px; }
+  .proj-card-name {
+    font-family: 'Special Elite', cursive;
+    font-size: 14px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .proj-card-meta { font-size: 10px; color: var(--ink3); margin-top: 4px; }
+  .proj-card-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    margin-top: 5px;
+    border: 1px solid;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .proj-card-new {
+    border: 2px dashed var(--border);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 196px;
+    gap: 8px;
+    color: var(--ink3);
+  }
+  .proj-card-new:hover { border-color: var(--amber); color: var(--amber); background: rgba(198,124,26,0.04); }
+  .proj-card-new-icon { font-size: 28px; line-height: 1; }
+  .proj-card-new-label { font-family: 'Special Elite', cursive; font-size: 12px; letter-spacing: 1px; }
+  /* Recent activity strip */
+  .recent-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .recent-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 1px dashed var(--border);
+    background: var(--paper2);
+    cursor: pointer;
+    transition: background 0.12s;
+    font-size: 12px;
+    color: var(--ink2);
+  }
+  .recent-item:hover { background: rgba(198,124,26,0.07); border-color: var(--amber); }
+  .recent-thumb {
+    width: 36px; height: 36px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .recent-thumb-placeholder {
+    width: 36px; height: 36px;
+    background: var(--paper3);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Special Elite', cursive;
+    font-size: 14px;
+    color: var(--border);
+  }
+  .recent-title { font-weight: 700; color: var(--ink); font-size: 12px; }
+  .recent-proj  { font-size: 10px; color: var(--ink3); margin-top: 1px; }
+  .recent-date  { margin-left: auto; font-size: 10px; color: var(--ink3); font-style: italic; flex-shrink: 0; }
+
+  @media (max-width: 900px) {
+    #ref-panel { width: 200px; }
+    #sidebar { width: 190px; }
+  }
+
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--paper2);
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,100,0.15) 28px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0;
+  }
+  .auth-masthead {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .auth-masthead h1 {
+    font-family: 'Special Elite', cursive;
+    font-size: 38px;
+    letter-spacing: 6px;
+    color: var(--ink);
+  }
+  .auth-masthead h1 span { color: var(--amber); }
+  .auth-masthead p {
+    font-size: 12px;
+    color: var(--ink3);
+    font-style: italic;
+    letter-spacing: 2px;
+    margin-top: 6px;
+  }
+  .auth-box {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 32px 36px 28px;
+    width: 360px;
+    position: relative;
+  }
+  .auth-box::before {
+    content: '';
+    position: absolute;
+    top: -5px; left: 30px;
+    width: 50px; height: 10px;
+    background: var(--tape);
+    border-radius: 1px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .auth-tab {
+    font-family: 'Special Elite', cursive;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    cursor: pointer;
+    color: var(--ink3);
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    position: relative;
+    bottom: -1.5px;
+    transition: all 0.15s;
+  }
+  .auth-tab.active { color: var(--ink); border-bottom-color: var(--amber); }
+  .auth-tab:hover:not(.active) { color: var(--ink2); }
+  .auth-field { margin-bottom: 14px; }
+  .auth-field label {
+    display: block;
+    font-size: 10px;
+    color: var(--ink3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+  }
+  .auth-field input {
+    width: 100%;
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--paper2);
+    color: var(--ink);
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .auth-field input:focus { border-color: var(--amber); }
+  .auth-submit {
+    width: 100%;
+    font-family: 'Special Elite', cursive;
+    font-size: 14px;
+    letter-spacing: 2px;
+    padding: 11px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    margin-top: 6px;
+  }
+  .auth-submit:hover { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .auth-error {
+    font-size: 11px;
+    color: var(--red);
+    font-style: italic;
+    margin-top: 10px;
+    min-height: 16px;
+    text-align: center;
+  }
+  .auth-footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 11px;
+    color: var(--ink3);
+    font-style: italic;
+  }
+  .auth-footer span {
+    color: var(--blue);
+    cursor: pointer;
+    text-decoration: underline;
+    font-style: normal;
+  }
+  .auth-footer span:hover { color: var(--amber); }
+  .auth-deco {
+    font-family: 'Special Elite', cursive;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--border);
+    text-align: center;
+    margin-top: 28px;
+  }
+  #user-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--paper3);
+    font-family: 'Courier Prime', monospace;
+  }
+  #user-chip strong { color: var(--amber); font-size: 12px; }
+  #logout-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid rgba(245,240,232,0.3);
+    background: transparent;
+    color: var(--paper3);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  #logout-btn:hover { background: var(--red); border-color: var(--red); color: white; }
+
+</style>
+</head>
+<body>
+
+<!-- header -->
+<div id="header">
+  <h1 onclick="showView('home')">project zone ^_^</h1>
+  <span class="tagline">your creative archive</span>
+  <div id="user-chip" style="display:none;"></div>
+  <button class="header-btn active" id="btn-home" onclick="showView('home')">⌂ Home</button>
+  <button class="header-btn" id="btn-journal" onclick="showView('journal')">✦ Journal</button>
+  <button class="header-btn" id="btn-ideas" onclick="showView('ideas')">✎ Ideas Board</button>
+</div>
+
+<!-- app -->
+<div id="app">
+
+  <!-- sidebar -->
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <span>Projects</span>
+      <button id="new-project-btn" onclick="openModal()" title="New project" aria-label="New project">+</button>
+    </div>
+    <div id="project-list" role="list" aria-label="Project list"></div>
+  </div>
+
+  <!-- center -->
+  <div id="main">
+    <div id="tab-bar" style="display:none;" role="tablist"></div>
+    <div id="home-view" role="main" aria-label="Home dashboard"></div>
+    <div id="content-area" role="main" style="display:none;">
+      <div id="empty-state">
+        <div class="empty-deco" aria-hidden="true">✦</div>
+        <h2>Welcome to your Project Journal</h2>
+        <p>Select an existing project or create a new one to begin.</p>
+      </div>
+      <div id="view-container" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Reference panel -->
+  <div id="ref-panel" role="complementary" aria-label="References">
+    <div id="ref-panel-header">
+      <span>References</span>
+    </div>
+    <div id="ref-scroll">
+      <div class="no-proj-msg">Select a project to manage references.</div>
+    </div>
+    <div id="ref-inputs" style="display:none;">
+      <input type="url" id="ref-url-in" placeholder="Paste a link URL…" aria-label="Reference URL">
+      <input type="text" id="ref-lbl-in" placeholder="Label (optional)" aria-label="Reference label">
+      <button class="ref-action-btn" onclick="addRefLink()">+ Add Link</button>
+      <label class="ref-action-btn ref-upload-lbl">
+         ^ Upload Image
+        <input type="file" accept="image/*" onchange="addRefImage(this)" aria-label="Upload reference image">
+      </label>
+    </div>
+  </div>
+
+</div>
+
+<!-- New Project -->
+<div id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="modal">
+    <h2 id="modal-title">New Project</h2>
+    <label for="m-name">Project Name</label>
+    <input type="text" id="m-name" placeholder="e.g. MP3 Player with ESP32" autocomplete="off">
+    <label for="m-tag">Category</label>
+    <select id="m-tag">
+      <option value="art">Art</option>
+      <option value="craft">Crafting</option>
+      <option value="writing">Writing</option>
+      <option value="technology">Technology</option>
+      <option value="media">Media Log</option>
+      <option value="exercise">Physical Activity</option>
+      <option value="exercise">Travel</option>
+      <option value="other">Other</option>
+      <!--Eventually add option to create new categories-->
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="createProject()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// State
+const S = {
+  projects: [
+    {
+      id: 1, name: 'MP3 Player with an ESP32', tag: 'electronic',
+      entries: [
+        { id: 10, title: 'Found references', date: '2025-09-30',
+          text: 'I found a couple of links to reference, and drew out a prototype. I am thinking of making this a keychain or carabiner.', img: null },
+      ],
+      stickies: [
+        { id: 20, text: 'Ask Cameron if he has any design suggestions', color: '#fef08a' },
+        { id: 21, text: 'Make a playlist to test this out!', color: '#bbf7d0' }
+      ],
+      refs: []
+    },
+    {
+      id: 2, name: 'Essays 2026', tag: 'art',
+      entries: [
+        { id: 12, title: 'Hijab Butch Blues Paper', date: '2026-03-21',
+          text: 'After reading this book, I want to focus on the framing of racism and homophobia not as a personal prejudice, but rather a very intentional political tool in justifying the colonization and extermination of non-western countries. Im researching the trans woman to Shia Muslim to Pro-Assad pipeline.', img: null }
+      ],
+      stickies: [
+        { id: 22, text: 'Look at resources from the Gordon Library', color: '#fecaca' },
+        { id: 23, text: 'Read Living in the Eclipses', color: '#bfdbfe' }
+      ],
+      refs: []
+    }
+  ],
+  cur: null,       // current project
+  view: 'journal', // 'journal' | 'ideas'
+  tab: 'entries',  // 'entries' | 'stickies'
+  composing: false,
+  uid: 200
+};
+
+const STICKY_COLORS = ['#fef08a', '#bbf7d0', '#fecaca', '#bfdbfe', '#e9d5ff'];
+
+function uid() { return ++S.uid; }
+
+// SideBar
+function renderSidebar() {
+  document.getElementById('project-list').innerHTML = S.projects.map(p => `
+    <div class="project-item ${S.cur?.id === p.id ? 'active' : ''}"
+         role="listitem" tabindex="0"
+         onclick="selectProject(${p.id})"
+         onkeydown="if(event.key==='Enter')selectProject(${p.id})">
+      <span class="pi-name">${esc(p.name)}</span>
+      <div class="pi-meta">${p.entries.length} entr${p.entries.length===1?'y':'ies'} · ${p.stickies.length} note${p.stickies.length===1?'':'s'}</div>
+      <span class="pi-tag tag-${p.tag}">${p.tag}</span>
+    </div>
+  `).join('');
+}
+
+function selectProject(id) {
+  S.cur = S.projects.find(p => p.id === id);
+  S.tab = 'entries';
+  S.composing = false;
+  if (S.view === 'home') {
+    S.view = 'journal';
+    document.getElementById('btn-home').classList.remove('active');
+    document.getElementById('btn-journal').classList.add('active');
+    document.getElementById('home-view').style.display = 'none';
+    document.getElementById('content-area').style.display = 'block';
+  }
+  renderSidebar();
+  renderRefPanel();
+  if (S.view === 'journal') renderJournal();
+  else if (S.view === 'ideas') renderIdeasBoard();
+}
+
+// function to swich views
+function showView(v) {
+  S.view = v;
+  document.getElementById('btn-home').classList.toggle('active', v === 'home');
+  document.getElementById('btn-journal').classList.toggle('active', v === 'journal');
+  document.getElementById('btn-ideas').classList.toggle('active', v === 'ideas');
+
+  const homeEl    = document.getElementById('home-view');
+  const contentEl = document.getElementById('content-area');
+  const tabBar    = document.getElementById('tab-bar');
+
+  if (v === 'home') {
+    homeEl.style.display = 'block';
+    contentEl.style.display = 'none';
+    tabBar.style.display = 'none';
+    renderHome();
+  } else if (v === 'ideas') {
+    homeEl.style.display = 'none';
+    contentEl.style.display = 'block';
+    tabBar.style.display = 'none';
+    renderIdeasBoard();
+  } else {
+    homeEl.style.display = 'none';
+    contentEl.style.display = 'block';
+    renderJournal();
+  }
+}
+
+function setEmpty(show) {
+  document.getElementById('empty-state').style.display = show ? 'flex' : 'none';
+  document.getElementById('view-container').style.display = show ? 'none' : 'block';
+}
+
+// HOME DASHBOARD
+function getProjectImages(p) {
+  const imgs = [];
+  for (const e of p.entries) { if (e.img) imgs.push(e.img); }
+  for (const r of p.refs) { if (r.type === 'image') imgs.push(r.src); }
+  return imgs;
+}
+
+function mosaicHTML(imgs) {
+  if (!imgs.length) return '<div class="proj-card-no-img">✦</div>';
+  const show = imgs.slice(0, 4);
+  const cls = ['','one','two','three','four'][show.length] || 'four';
+  return '<div class="proj-card-mosaic ' + cls + '">' + show.map(s=>'<img src="' + s + '" alt="">').join('') + '</div>';
+}
+
+function renderHome() {
+  const hv = document.getElementById('home-view');
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+  const allEntries = S.projects.flatMap(p =>
+    p.entries.map(e => ({ ...e, pName: p.name, pId: p.id, pTag: p.tag }))
+  ).sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+
+  const recentHTML = allEntries.length ? allEntries.map(e => {
+    const thumb = e.img
+      ? '<img class="recent-thumb" src="' + e.img + '" alt="">'
+      : '<div class="recent-thumb-placeholder">✦</div>';
+    return '<div class="recent-item" onclick="openEntry(' + e.pId + ')" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')openEntry(' + e.pId + ')">' +
+      thumb +
+      '<div><div class="recent-title">' + esc(e.title) + '</div><div class="recent-proj">' + esc(e.pName) + '</div></div>' +
+      '<span class="recent-date">' + fmtDate(e.date) + '</span></div>';
+  }).join('') : '<p style="color:var(--ink3);font-style:italic;font-size:13px;">No entries yet — open a project and start writing!</p>';
+
+  const projCards = S.projects.map(p => {
+    const imgs = getProjectImages(p);
+    return '<div class="proj-card" onclick="openEntry(' + p.id + ')" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')openEntry(' + p.id + ')" title="Open ' + esc(p.name) + '">' +
+      mosaicHTML(imgs) +
+      '<div class="proj-card-body">' +
+      '<div class="proj-card-name">' + esc(p.name) + '</div>' +
+      '<div class="proj-card-meta">' + p.entries.length + ' entr' + (p.entries.length===1?'y':'ies') + ' · ' + p.stickies.length + ' note' + (p.stickies.length===1?'':'s') + '</div>' +
+      '<span class="proj-card-tag tag-' + p.tag + '">' + p.tag + '</span>' +
+      '</div></div>';
+  }).join('');
+
+  hv.innerHTML =
+    '<div class="home-header">' +
+      '<div class="home-greeting">What do you want to work on today? <span></span> ✦</div>' +
+      '<div class="home-date">' + dateStr + '</div>' +
+    '</div>' +
+    '<div class="home-section-label">projects</div>' +
+    '<div class="proj-cards-grid">' + projCards +
+      '<div class="proj-card-new" onclick="openModal()" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')openModal()" aria-label="Create new project">' +
+        '<div class="proj-card-new-icon">+</div>' +
+        '<div class="proj-card-new-label">New Project</div>' +
+      '</div></div>' +
+    '<div class="home-section-label">recent entries</div>' +
+    '<div class="recent-strip">' + recentHTML + '</div>';
+}
+
+function openEntry(projId) {
+  S.view = 'journal';
+  S.tab = 'entries';
+  S.composing = false;
+  document.getElementById('btn-home').classList.remove('active');
+  document.getElementById('btn-journal').classList.add('active');
+  document.getElementById('btn-ideas').classList.remove('active');
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('content-area').style.display = 'block';
+  selectProject(projId);
+}
+
+// JOURNAL ENTRY PROJECT PAGE
+function renderJournal() {
+  if (!S.cur) {
+    document.getElementById('tab-bar').style.display = 'none';
+    setEmpty(true);
+    return;
+  }
+  setEmpty(false);
+  document.getElementById('tab-bar').style.display = 'flex';
+  document.getElementById('tab-bar').innerHTML = `
+    <button class="tab ${S.tab==='entries'?'active':''}" role="tab" onclick="switchTab('entries')">Entries</button>
+    <button class="tab ${S.tab==='stickies'?'active':''}" role="tab" onclick="switchTab('stickies')">Sticky Notes</button>
+  `;
+  if (S.tab === 'entries') renderEntries();
+  else renderProjStickies();
+}
+
+function switchTab(t) { S.tab = t; S.composing = false; renderJournal(); }
+
+// Entries
+function renderEntries() {
+  const p = S.cur;
+  const vc = document.getElementById('view-container');
+
+  const composer = S.composing ? `
+    <div class="composer" id="composer">
+      <div class="composer-row">
+        <input type="text" id="ec-title" placeholder="Entry title…" aria-label="Entry title" style="flex:1;">
+        <input type="date" id="ec-date" value="${today()}" aria-label="Entry date">
+      </div>
+      <textarea id="ec-text" placeholder="Write your thoughts, progress notes, reflections…" aria-label="Entry text"></textarea>
+      <div class="composer-actions">
+        <button class="action-btn green" onclick="saveEntry()">Save Entry</button>
+        <button class="action-btn" onclick="S.composing=false;renderEntries();">Cancel</button>
+        <label class="upload-label" aria-label="Attach image">
+          📎 Attach image
+          <input type="file" accept="image/*" id="ec-img" onchange="document.getElementById('ec-img-name').textContent=this.files[0]?.name||''">
+        </label>
+        <span id="ec-img-name" class="upload-name"></span>
+      </div>
+    </div>
+  ` : '';
+
+  const entries = [...p.entries].reverse().map(e => `
+    <div class="entry-card" id="ec${e.id}">
+      <div class="entry-header">
+        <span class="entry-title">${esc(e.title)}</span>
+        <span class="entry-date">${fmtDate(e.date)}</span>
+      </div>
+      <div class="entry-body">${esc(e.text)}</div>
+      ${e.img ? `<img class="entry-img" src="${e.img}" alt="Entry image">` : ''}
+      <div class="entry-footer">
+        <button class="ghost-btn" onclick="deleteEntry(${e.id})" aria-label="Delete entry">✕ delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  vc.innerHTML = `
+    <div class="section-top">
+      <div>
+        <div class="section-title">${esc(p.name)}</div>
+        <div class="section-sub">
+          <span class="pi-tag tag-${p.tag}" style="font-size:9px;">${p.tag}</span>
+          &nbsp;·&nbsp;${p.entries.length} entr${p.entries.length===1?'y':'ies'}
+        </div>
+      </div>
+      ${!S.composing ? `<button class="action-btn" onclick="S.composing=true;renderEntries();" aria-label="New entry">+ New Entry</button>` : ''}
+    </div>
+    ${composer}
+    ${entries || '<p style="color:var(--ink3);font-style:italic;font-size:13px;">No entries yet. Start documenting your process.</p>'}
+  `;
+}
+
+function saveEntry() {
+  const title = document.getElementById('ec-title').value.trim() || 'Untitled';
+  const date  = document.getElementById('ec-date').value || today();
+  const text  = document.getElementById('ec-text').value.trim() || '…';
+  const file  = document.getElementById('ec-img')?.files[0];
+  function finish(img) {
+    S.cur.entries.push({ id: uid(), title, date, text, img: img||null });
+    S.composing = false;
+    renderEntries();
+    scheduleSave();
+  }
+  if (file) { const r = new FileReader(); r.onload = e => finish(e.target.result); r.readAsDataURL(file); }
+  else finish(null);
+}
+
+function deleteEntry(id) {
+  S.cur.entries = S.cur.entries.filter(e => e.id !== id);
+  renderEntries();
+  scheduleSave();
+}
+
+// Individual project sticky notes
+function renderProjStickies() {
+  const p = S.cur;
+  const vc = document.getElementById('view-container');
+  vc.innerHTML = `
+    <div class="section-top" style="margin-bottom:18px;">
+      <div>
+        <div class="section-title">Sticky Notes</div>
+        <div class="section-sub">ideas &amp; reminders for "${esc(p.name)}"</div>
+      </div>
+    </div>
+    <div class="stickies-grid" id="sg">
+      ${p.stickies.map(s => stickyHTML(s, p.id, 'proj')).join('')}
+      <button class="add-sticky-tile" onclick="addSticky(${p.id},'proj')" aria-label="Add sticky note">+</button>
+    </div>
+  `;
+}
+
+// IDEAS BOARD to display every sticky note
+function renderIdeasBoard() {
+  setEmpty(false);
+  document.getElementById('tab-bar').style.display = 'none';
+  const vc = document.getElementById('view-container');
+  const all = S.projects.flatMap(p => p.stickies.map(s => ({...s, pName: p.name, pId: p.id})));
+  vc.innerHTML = `
+    <div class="section-top" style="margin-bottom:18px;">
+      <div>
+        <div class="section-title">Ideas Board</div>
+        <div class="section-sub">all sticky notes across every project</div>
+      </div>
+    </div>
+    <div class="stickies-grid" id="sg">
+      ${all.map(s => stickyHTML(s, s.pId, 'global', s.pName)).join('')}
+      ${all.length===0 ? '<p style="color:var(--ink3);font-style:italic;font-size:13px;grid-column:1/-1;">No sticky notes yet. Open a project and add some ideas!</p>' : ''}
+    </div>
+  `;
+}
+
+// Shared sticky HTML
+function stickyHTML(s, projId, ctx, projName) {
+  const label = projName || S.projects.find(p=>p.id===projId)?.name || '';
+  const refresh = ctx==='global' ? 'renderIdeasBoard()' : 'renderProjStickies()';
+  return `
+    <div class="sticky-note" style="background:${s.color};" id="sn${s.id}">
+      <div class="sticky-color-row">
+        ${STICKY_COLORS.map(c=>`<div class="color-dot" style="background:${c};" onclick="stickyColor(${projId},${s.id},'${c}','${ctx}')" title="${c}"></div>`).join('')}
+      </div>
+      <textarea class="sticky-ta" aria-label="Sticky note text"
+        oninput="stickyText(${projId},${s.id},this.value)">${esc(s.text)}</textarea>
+      <div class="sticky-foot">
+        <span class="sticky-proj-tag">${esc(label.slice(0,22))}${label.length>22?'…':''}</span>
+        <button class="sticky-del-btn" onclick="deleteSticky(${projId},${s.id},'${ctx}')" aria-label="Delete note">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+function addSticky(projId, ctx) {
+  const p = S.projects.find(x=>x.id===projId);
+  p.stickies.push({ id: uid(), text: '', color: STICKY_COLORS[Math.floor(Math.random()*STICKY_COLORS.length)] });
+  if (ctx==='global') renderIdeasBoard(); else renderProjStickies();
+  scheduleSave();
+}
+function deleteSticky(projId, sid, ctx) {
+  const p = S.projects.find(x=>x.id===projId);
+  p.stickies = p.stickies.filter(s=>s.id!==sid);
+  if (ctx==='global') renderIdeasBoard(); else renderProjStickies();
+  scheduleSave();
+}
+function stickyText(projId, sid, val) {
+  const p = S.projects.find(x=>x.id===projId);
+  const s = p?.stickies.find(x=>x.id===sid);
+  if (s) { s.text = val; scheduleSave(); }
+}
+function stickyColor(projId, sid, color, ctx) {
+  const p = S.projects.find(x=>x.id===projId);
+  const s = p?.stickies.find(x=>x.id===sid);
+  if (s) { s.color = color; if(ctx==='global') renderIdeasBoard(); else renderProjStickies(); }
+}
+
+// reference panel
+function renderRefPanel() {
+  const rs = document.getElementById('ref-scroll');
+  const ri = document.getElementById('ref-inputs');
+  if (!S.cur) {
+    rs.innerHTML = '<div class="no-proj-msg">Select a project to manage references.</div>';
+    ri.style.display = 'none';
+    return;
+  }
+  ri.style.display = 'flex';
+  const refs = S.cur.refs;
+  rs.innerHTML = refs.length === 0
+    ? '<div class="no-proj-msg">No references yet.<br>Add a link or upload an image below.</div>'
+    : refs.map(r => r.type==='image'
+        ? `<div class="ref-card"><img src="${r.src}" alt="${esc(r.label||'Ref')}">
+             ${r.label?`<div class="ref-card-body"><div class="ref-card-label">${esc(r.label)}</div></div>`:''}
+             <button class="ref-del-btn" onclick="deleteRef(${r.id})" aria-label="Delete reference">✕</button></div>`
+        : `<div class="ref-card"><div class="ref-card-body">
+             <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label||r.url)}</a>
+             ${r.label?`<div class="ref-card-label">${esc(r.url.slice(0,40))}${r.url.length>40?'…':''}</div>`:''}
+           </div><button class="ref-del-btn" onclick="deleteRef(${r.id})" aria-label="Delete reference">✕</button></div>`
+      ).join('');
+}
+
+function addRefLink() {
+  const url = document.getElementById('ref-url-in').value.trim();
+  if (!url || !S.cur) return;
+  const label = document.getElementById('ref-lbl-in').value.trim();
+  S.cur.refs.push({ id: uid(), type: 'link', url, label });
+  document.getElementById('ref-url-in').value = '';
+  document.getElementById('ref-lbl-in').value = '';
+  renderRefPanel();
+  scheduleSave();
+}
+
+function addRefImage(input) {
+  const file = input.files[0];
+  if (!file || !S.cur) return;
+  const r = new FileReader();
+  r.onload = e => { S.cur.refs.push({ id: uid(), type: 'image', src: e.target.result, label: file.name }); renderRefPanel(); scheduleSave(); };
+  r.readAsDataURL(file);
+  input.value = '';
+}
+
+function deleteRef(id) {
+  if (!S.cur) return;
+  S.cur.refs = S.cur.refs.filter(r=>r.id!==id);
+  renderRefPanel();
+  scheduleSave();
+}
+
+function openModal() {
+  document.getElementById('modal-bg').classList.add('open');
+  document.getElementById('m-name').focus();
+}
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+  document.getElementById('m-name').value = '';
+}
+function createProject() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { document.getElementById('m-name').focus(); return; }
+  const tag = document.getElementById('m-tag').value;
+  const p = { id: uid(), name, tag, entries: [], stickies: [], refs: [] };
+  S.projects.push(p);
+  closeModal();
+  showView('journal');
+  selectProject(p.id);
+  scheduleSave();
+}
+
+// Close modal on backdrop click / Escape
+document.getElementById('modal-bg').addEventListener('click', e => { if (e.target===document.getElementById('modal-bg')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+document.getElementById('m-name').addEventListener('keydown', e => { if (e.key==='Enter') createProject(); });
+
+// Dates
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function today() { return new Date().toISOString().slice(0,10); }
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+// Logins
+const DB_KEY = 'sj_users';
+const SES_KEY = 'sj_session';
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveUsers(u) { localStorage.setItem(DB_KEY, JSON.stringify(u)); }
+function getSession() {
+  try { return JSON.parse(localStorage.getItem(SES_KEY) || 'null'); } catch(e) { return null; }
+}
+function saveSession(u) { localStorage.setItem(SES_KEY, JSON.stringify(u)); }
+function clearSession() { localStorage.removeItem(SES_KEY); }
+
+function authTab(t) {
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+  document.getElementById('tab-signup').classList.toggle('active', t==='signup');
+  document.getElementById('form-login').style.display  = t==='login'  ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = t==='signup' ? 'block' : 'none';
+  document.getElementById('auth-hint').innerHTML = t==='login'
+    ? 'New here? <span onclick="authTab(\'signup\')">Create an account</span>'
+    : 'Already have one? <span onclick="authTab(\'login\')">Sign in</span>';
+  document.getElementById('login-err').textContent = '';
+  document.getElementById('signup-err').textContent = '';
+}
+
+function hashPass(p) {
+  // hehehhee basic hash from crypto implementation
+  let h = 0;
+  for (let i = 0; i < p.length; i++) { h = (Math.imul(31, h) + p.charCodeAt(i)) | 0; }
+  return h.toString(36);
+}
+
+function doLogin() {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value;
+  const err = document.getElementById('login-err');
+  if (!u || !p) { err.textContent = 'Please fill in all fields.'; return; }
+  const users = getUsers();
+  if (!users[u]) { err.textContent = 'No account found for that username.'; return; }
+  if (users[u].pass !== hashPass(p)) { err.textContent = 'Incorrect password.'; return; }
+  saveSession({ username: u, displayName: users[u].displayName });
+  loadUserData(u);
+  enterApp(users[u].displayName);
+}
+
+function doSignup() {
+  const name = document.getElementById('s-name').value.trim();
+  const u    = document.getElementById('s-user').value.trim().toLowerCase().replace(/\s+/g,'_');
+  const p    = document.getElementById('s-pass').value;
+  const p2   = document.getElementById('s-pass2').value;
+  const err  = document.getElementById('signup-err');
+  if (!name || !u || !p) { err.textContent = 'Please fill in all fields.'; return; }
+  if (p.length < 6)       { err.textContent = 'Password must be at least 6 characters.'; return; }
+  if (p !== p2)           { err.textContent = 'Passwords do not match.'; return; }
+  const users = getUsers();
+  if (users[u])           { err.textContent = 'That username is already taken.'; return; }
+  users[u] = { displayName: name, pass: hashPass(p), projects: [] };
+  saveUsers(users);
+  saveSession({ username: u, displayName: name });
+  S.projects = [];
+  enterApp(name);
+}
+
+function loadUserData(username) {
+  const users = getUsers();
+  const saved = users[username]?.projects;
+  if (saved && saved.length) {
+    S.projects = saved;
+    S.uid = Math.max(200, ...S.projects.flatMap(p => [p.id, ...p.entries.map(e=>e.id), ...p.stickies.map(s=>s.id), ...p.refs.map(r=>r.id)])) + 1;
+  } else {
+    S.projects = [];
+  }
+}
+
+function saveUserData() {
+  const ses = getSession();
+  if (!ses) return;
+  const users = getUsers();
+  if (users[ses.username]) {
+    users[ses.username].projects = S.projects;
+    saveUsers(users);
+  }
+}
+
+function enterApp(displayName) {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('user-chip').style.display = 'flex';
+  document.getElementById('user-chip').innerHTML =
+    '<strong>' + esc(displayName) + '</strong>' +
+    '<button id="logout-btn" onclick="doLogout()">Log out</button>';
+  S.view = 'home';
+  renderSidebar();
+  showView('home');
+}
+
+function doLogout() {
+  saveUserData();
+  clearSession();
+  S.cur = null;
+  S.projects = [];
+  S.view = 'home';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('user-chip').style.display = 'none';
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('login-err').textContent = '';
+  authTab('login');
+}
+
+// auto-save on every meaningful action (debounced)
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveUserData, 800);
+}
+
+// initial state
+(function() {
+  const ses = getSession();
+  if (ses) {
+    loadUserData(ses.username);
+    enterApp(ses.displayName);
+  }
+})();
+</script>
+
+<!-- Auth Screen -->
+<div id="auth-screen">
+  <div class="auth-masthead">
+    <h1>✦ project <span>journal</span></h1>
+    <p>your personal project archive</p>
+  </div>
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="authTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="authTab('signup')">Create Account</button>
+    </div>
+    <!-- Login -->
+    <div id="form-login">
+      <div class="auth-field">
+        <label for="l-user">Username</label>
+        <input type="text" id="l-user" placeholder="your username" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="auth-field">
+        <label for="l-pass">Password</label>
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="auth-submit" onclick="doLogin()">Enter your Project Zone ✦</button>
+      <div class="auth-error" id="login-err"></div>
+    </div>
+    <!-- Sign Up -->
+    <div id="form-signup" style="display:none;">
+      <div class="auth-field">
+        <label for="s-name">Display Name</label>
+        <input type="text" id="s-name" placeholder="e.g. Bree" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label for="s-user">Username</label>
+        <input type="text" id="s-user" placeholder="choose a username" autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label for="s-pass">Password</label>
+        <input type="password" id="s-pass" placeholder="at least 6 characters" autocomplete="new-password">
+      </div>
+      <div class="auth-field">
+        <label for="s-pass2">Confirm Password</label>
+        <input type="password" id="s-pass2" placeholder="repeat password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignup()">
+      </div>
+      <button class="auth-submit" onclick="doSignup()">Open my Project Zone ✦</button>
+      <div class="auth-error" id="signup-err"></div>
+    </div>
+    <div class="auth-footer" id="auth-hint">
+      New here? <span onclick="authTab('signup')">Create an account</span>
+    </div>
+  </div>
+  <div class="auth-deco">* &nbsp; * &nbsp; *</div>
+</div>
+
+</body>
+</html>
